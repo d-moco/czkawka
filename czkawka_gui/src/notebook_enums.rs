@@ -14,6 +14,7 @@ pub enum NotebookMainEnum {
     Symlinks,
     BrokenFiles,
     BadExtensions,
+    NoHardLinks,
 }
 
 pub(crate) fn to_notebook_main_enum(notebook_number: u32) -> NotebookMainEnum {
@@ -29,6 +30,7 @@ pub(crate) fn to_notebook_main_enum(notebook_number: u32) -> NotebookMainEnum {
         8 => NotebookMainEnum::Symlinks,
         9 => NotebookMainEnum::BrokenFiles,
         10 => NotebookMainEnum::BadExtensions,
+        11 => NotebookMainEnum::NoHardLinks,
         _ => panic!("Invalid Notebook Tab"),
     }
 }
@@ -46,6 +48,7 @@ pub(crate) fn get_all_main_tabs() -> [NotebookMainEnum; TOOLS_NUMBER] {
         to_notebook_main_enum(8),
         to_notebook_main_enum(9),
         to_notebook_main_enum(10),
+        to_notebook_main_enum(11),
     ]
 }
 

@@ -14,6 +14,7 @@ use czkawka_core::tools::big_file::BigFile;
 use czkawka_core::tools::broken_files::BrokenFiles;
 use czkawka_core::tools::duplicate::DuplicateFinder;
 use czkawka_core::tools::empty_files::EmptyFiles;
+use czkawka_core::tools::no_hard_links::NoHardLinks;
 use czkawka_core::tools::empty_folder::EmptyFolder;
 use czkawka_core::tools::invalid_symlinks::InvalidSymlinks;
 use czkawka_core::tools::same_music::{MusicSimilarity, SameMusic};
@@ -32,8 +33,7 @@ use crate::gui_structs::common_tree_view::{SharedModelEnum, SubView};
 use crate::gui_structs::gui_data::GuiData;
 use crate::help_combo_box::IMAGES_HASH_SIZE_COMBO_BOX;
 use crate::help_functions::{
-    BottomButtonsEnum, ColumnsBadExtensions, ColumnsBigFiles, ColumnsBrokenFiles, ColumnsDuplicates, ColumnsEmptyFiles, ColumnsEmptyFolders, ColumnsInvalidSymlinks,
-    ColumnsSameMusic, ColumnsSimilarImages, ColumnsSimilarVideos, ColumnsTemporaryFiles, HEADER_ROW_COLOR, MAIN_ROW_COLOR, Message, TEXT_COLOR, append_row_to_list_store,
+    BottomButtonsEnum, ColumnsBadExtensions, ColumnsBigFiles, ColumnsBrokenFiles, ColumnsDuplicates, ColumnsEmptyFiles, ColumnsEmptyFolders, ColumnsInvalidSymlinks, ColumnsSameMusic, ColumnsNoHardLinks, ColumnsSimilarImages, ColumnsSimilarVideos, ColumnsTemporaryFiles, HEADER_ROW_COLOR, MAIN_ROW_COLOR, Message, TEXT_COLOR, append_row_to_list_store,
     get_list_store, print_text_messages_to_text_view, set_buttons,
 };
 use crate::notebook_enums::NotebookMainEnum;
@@ -132,6 +132,7 @@ pub(crate) fn connect_compute_results(gui_data: &GuiData, result_receiver: Recei
                     Message::Duplicates(df) => compute_duplicate_finder(df, &entry_info, &text_view_errors, subview),
                     Message::EmptyFolders(ef) => compute_empty_folders(ef, &entry_info, &text_view_errors, subview),
                     Message::EmptyFiles(vf) => compute_empty_files(vf, &entry_info, &text_view_errors, subview),
+Message::NoHardLinks(nhl) => compute_no_hard_links(nhl, &entry_info, &text_view_errors, subview),
                     Message::BigFiles(bf) => compute_big_files(bf, &entry_info, &text_view_errors, subview),
                     Message::Temporary(tf) => compute_temporary_files(tf, &entry_info, &text_view_errors, subview),
                     Message::SimilarImages(sf) => compute_similar_images(sf, &entry_info, &text_view_errors, subview, hash_size),
@@ -628,6 +629,35 @@ fn compute_empty_files(vf: EmptyFiles, entry_info: &Entry, text_view_errors: &Te
     }
     print_text_messages_to_text_view(text_messages, text_view_errors);
     finalize_compute(subview, vf, empty_files_number)
+}
+
+#[fun_time(message = "compute_no_hard_links", level = "debug")]
+fn compute_no_hard_links(nhl: NoHardLinks, entry_info: &Entry, text_view_errors: &TextView, subview: &SubView) -> Option<bool> {
+    if handle_stopped_search(&nhl, entry_info) {
+        return None;
+    }
+    let information = nhl.get_information();
+    let text_messages = nhl.get_text_messages();
+    let files_without_hard_links_number = information.number_of_files_without_hard_links;
+
+    entry_info.set_text(flg!("compute_found_no_hard_links", number_files = files_without_hard_links_number).as_str());
+
+    let list_store = get_list_store(&subview.tree_view);
+    let vector = conditional_sort_vector(nhl.get_files_without_hard_links());
+
+    for file_entry in vector {
+        let (directory, file) = split_path(&file_entry.path);
+        let values: [(u32, &dyn ToValue); 5] = [
+            (ColumnsNoHardLinks::SelectionButton as u32, &false),
+            (ColumnsNoHardLinks::Name as u32, &file),
+            (ColumnsNoHardLinks::Path as u32, &directory),
+            (ColumnsNoHardLinks::Modification as u32, &(get_dt_timestamp_string(file_entry.modified_date))),
+            (ColumnsNoHardLinks::ModificationAsSecs as u32, &(file_entry.modified_date as i64)),
+        ];
+        append_row_to_list_store(&list_store, &values);
+    }
+    print_text_messages_to_text_view(text_messages, text_view_errors);
+    finalize_compute(subview, nhl, files_without_hard_links_number)
 }
 
 #[fun_time(message = "compute_empty_folders", level = "debug")]

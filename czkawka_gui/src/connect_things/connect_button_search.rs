@@ -14,6 +14,7 @@ use czkawka_core::tools::big_file::{BigFile, BigFileParameters};
 use czkawka_core::tools::broken_files::{BrokenFiles, BrokenFilesParameters, CheckedTypes};
 use czkawka_core::tools::duplicate::{DuplicateFinder, DuplicateFinderParameters};
 use czkawka_core::tools::empty_files::EmptyFiles;
+use czkawka_core::tools::no_hard_links::NoHardLinks;
 use czkawka_core::tools::empty_folder::EmptyFolder;
 use czkawka_core::tools::invalid_symlinks::InvalidSymlinks;
 use czkawka_core::tools::same_music::{MusicSimilarity, SameMusic, SameMusicParameters};
@@ -99,6 +100,7 @@ pub(crate) fn connect_button_search(gui_data: &GuiData, result_sender: Sender<Me
         match current_data.get_current_page() {
             NotebookMainEnum::Duplicate => duplicate_search(&gui_data, loaded_commons, stop_flag, result_sender, &grid_progress, progress_sender),
             NotebookMainEnum::EmptyFiles => empty_files_search(&gui_data, loaded_commons, stop_flag, result_sender, &grid_progress, progress_sender),
+NotebookMainEnum::NoHardLinks => no_hard_links_search(&gui_data, loaded_commons, stop_flag, result_sender, &grid_progress, progress_sender),
             NotebookMainEnum::EmptyDirectories => empty_dirs_search(&gui_data, loaded_commons, stop_flag, result_sender, &grid_progress, progress_sender),
             NotebookMainEnum::BigFiles => big_files_search(&gui_data, loaded_commons, stop_flag, result_sender, &grid_progress, progress_sender),
             NotebookMainEnum::Temporary => temporary_files_search(&gui_data, loaded_commons, stop_flag, result_sender, &grid_progress, progress_sender),
@@ -284,6 +286,36 @@ fn empty_files_search(
             result_sender.send(Message::EmptyFiles(tool)).expect("Failed to send EmptyFiles message");
         })
         .expect("Failed to spawn EmptyFiles thread");
+}
+
+fn no_hard_links_search(
+    gui_data: &GuiData,
+    loaded_commons: LoadedCommonItems,
+    stop_flag: Arc<AtomicBool>,
+    result_sender: Sender<Message>,
+    grid_progress: &Grid,
+    progress_data_sender: Sender<ProgressData>,
+) {
+    grid_progress.hide();
+
+    clean_tree_view(&gui_data.main_notebook.common_tree_views.get_current_subview().tree_view);
+
+    let directories = gui_data.main_notebook.common_paths.paths_list.get_paths();
+
+    if directories.is_empty() {
+        return;
+    }
+
+    let progress_data_sender = progress_data_sender.clone();
+
+    let _handle = thread::spawn(move || {
+        let mut tool = NoHardLinks::new();
+
+        set_common_settings(&mut tool, &loaded_commons);
+        tool.search(&stop_flag, Some(&progress_data_sender));
+        result_sender.send(Message::NoHardLinks(tool)).expect("Failed to send NoHardLinks message");
+    })
+    .expect("Failed to spawn NoHardLinks thread");
 }
 
 fn empty_dirs_search(

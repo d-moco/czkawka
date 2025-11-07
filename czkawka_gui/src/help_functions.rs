@@ -11,6 +11,7 @@ use czkawka_core::tools::big_file::BigFile;
 use czkawka_core::tools::broken_files::BrokenFiles;
 use czkawka_core::tools::duplicate::DuplicateFinder;
 use czkawka_core::tools::empty_files::EmptyFiles;
+use czkawka_core::tools::no_hard_links::NoHardLinks;
 use czkawka_core::tools::empty_folder::EmptyFolder;
 use czkawka_core::tools::invalid_symlinks::InvalidSymlinks;
 use czkawka_core::tools::same_music::SameMusic;
@@ -81,6 +82,7 @@ pub enum Message {
     InvalidSymlinks(InvalidSymlinks),
     BrokenFiles(BrokenFiles),
     BadExtensions(BadExtensions),
+    NoHardLinks(NoHardLinks),
 }
 
 impl Message {
@@ -97,6 +99,7 @@ impl Message {
             Self::InvalidSymlinks(_) => NotebookMainEnum::Symlinks,
             Self::BrokenFiles(_) => NotebookMainEnum::BrokenFiles,
             Self::BadExtensions(_) => NotebookMainEnum::BadExtensions,
+            Self::NoHardLinks(_) => NotebookMainEnum::NoHardLinks,
         }
     }
 }
@@ -162,6 +165,15 @@ pub enum ColumnsEmptyFiles {
 
 #[derive(Clone, Copy)]
 pub enum ColumnsTemporaryFiles {
+    SelectionButton = 0,
+    Name,
+    Path,
+    Modification,
+    ModificationAsSecs,
+}
+
+#[derive(Clone, Copy)]
+pub enum ColumnsNoHardLinks {
     SelectionButton = 0,
     Name,
     Path,
