@@ -19,6 +19,7 @@ pub enum ToolType {
     SimilarImages,
     SimilarVideos,
     TemporaryFiles,
+    NoHardLinks,
     #[default]
     None,
 }

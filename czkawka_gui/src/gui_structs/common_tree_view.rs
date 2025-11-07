@@ -9,6 +9,7 @@ use czkawka_core::tools::big_file::BigFile;
 use czkawka_core::tools::broken_files::BrokenFiles;
 use czkawka_core::tools::duplicate::DuplicateFinder;
 use czkawka_core::tools::empty_files::EmptyFiles;
+use czkawka_core::tools::no_hard_links::NoHardLinks;
 use czkawka_core::tools::empty_folder::EmptyFolder;
 use czkawka_core::tools::invalid_symlinks::InvalidSymlinks;
 use czkawka_core::tools::same_music::SameMusic;
@@ -26,7 +27,7 @@ use crate::connect_things::connect_button_delete::delete_things;
 use crate::flg;
 use crate::gui_structs::gui_data::GuiData;
 use crate::help_functions::{
-    ColumnsBadExtensions, ColumnsBigFiles, ColumnsBrokenFiles, ColumnsDuplicates, ColumnsEmptyFiles, ColumnsEmptyFolders, ColumnsInvalidSymlinks, ColumnsSameMusic,
+    ColumnsBadExtensions, ColumnsBigFiles, ColumnsBrokenFiles, ColumnsDuplicates, ColumnsEmptyFiles, ColumnsEmptyFolders, ColumnsInvalidSymlinks, ColumnsSameMusic, ColumnsNoHardLinks,
     ColumnsSimilarImages, ColumnsSimilarVideos, ColumnsTemporaryFiles, KEY_DELETE, SharedState, add_text_to_text_view, get_full_name_from_path_name, get_pixbuf_from_dynamic_image,
     resize_pixbuf_dimension,
 };
@@ -343,6 +344,19 @@ impl SubView {
                 );
                 assert_eq!(tree_view.columns().len(), 4);
             }
+            NotebookMainEnum::NoHardLinks => {
+                create_default_selection_button_column(tree_view, ColumnsNoHardLinks::SelectionButton as i32, model, None);
+                create_default_columns(
+                    tree_view,
+                    &[
+                        (ColumnsNoHardLinks::Name as i32, ColumnSort::Default),
+                        (ColumnsNoHardLinks::Path as i32, ColumnSort::Default),
+                        (ColumnsNoHardLinks::Modification as i32, ColumnSort::Custom(ColumnsNoHardLinks::ModificationAsSecs as i32)),
+                    ],
+                    None,
+                );
+                assert_eq!(tree_view.columns().len(), 4);
+            }
             NotebookMainEnum::Temporary => {
                 create_default_selection_button_column(tree_view, ColumnsTemporaryFiles::SelectionButton as i32, model, None);
                 create_default_columns(
@@ -622,6 +636,7 @@ pub enum SharedModelEnum {
     Symlinks(SharedState<InvalidSymlinks>),
     BrokenFiles(SharedState<BrokenFiles>),
     BadExtensions(SharedState<BadExtensions>),
+    NoHardLinks(SharedState<NoHardLinks>),
 }
 
 impl SharedModelEnum {
@@ -630,6 +645,7 @@ impl SharedModelEnum {
             Self::Duplicates(state) => state.borrow().as_ref().map(|x| x.save_all_in_one(path, "results_duplicates")),
             Self::EmptyFolder(state) => state.borrow().as_ref().map(|x| x.save_all_in_one(path, "results_empty_directories")),
             Self::EmptyFiles(state) => state.borrow().as_ref().map(|x| x.save_all_in_one(path, "results_empty_files")),
+            Self::NoHardLinks(state) => state.borrow().as_ref().map(|x| x.save_all_in_one(path, "results_no_hard_links")),
             Self::Temporary(state) => state.borrow().as_ref().map(|x| x.save_all_in_one(path, "results_temporary_files")),
             Self::BigFile(state) => state.borrow().as_ref().map(|x| x.save_all_in_one(path, "results_big_files")),
             Self::SimilarImages(state) => state.borrow().as_ref().map(|x| x.save_all_in_one(path, "results_similar_images")),
@@ -653,6 +669,9 @@ impl SharedModelEnum {
                 old.borrow_mut().replace(new.take().expect("TEST"));
             }
             (Self::EmptyFiles(old), Self::EmptyFiles(new)) => {
+                old.borrow_mut().replace(new.take().expect("TEST"));
+            }
+            (Self::NoHardLinks(old), Self::NoHardLinks(new)) => {
                 old.borrow_mut().replace(new.take().expect("TEST"));
             }
             (Self::Temporary(old), Self::Temporary(new)) => {
@@ -696,6 +715,11 @@ impl From<EmptyFolder> for SharedModelEnum {
 impl From<EmptyFiles> for SharedModelEnum {
     fn from(value: EmptyFiles) -> Self {
         Self::EmptyFiles(Rc::new(RefCell::new(Some(value))))
+    }
+}
+impl From<NoHardLinks> for SharedModelEnum {
+    fn from(value: NoHardLinks) -> Self {
+        Self::NoHardLinks(Rc::new(RefCell::new(Some(value))))
     }
 }
 impl From<Temporary> for SharedModelEnum {

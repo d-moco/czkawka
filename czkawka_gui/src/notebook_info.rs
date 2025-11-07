@@ -338,4 +338,25 @@ pub static NOTEBOOKS_INFO: [NotebookObject; TOOLS_NUMBER] = [
         ],
         bottom_buttons: &[BottomButtonsEnum::Save, BottomButtonsEnum::Delete, BottomButtonsEnum::Select, BottomButtonsEnum::Move],
     },
+    NotebookObject {
+        notebook_type: NotebookMainEnum::NoHardLinks,
+        available_modes: &[PopoverTypes::All, PopoverTypes::Reverse, PopoverTypes::Custom],
+        column_activatable_button: None,
+        column_path: ColumnsNoHardLinks::Path as i32,
+        column_name: ColumnsNoHardLinks::Name as i32,
+        column_selection: ColumnsNoHardLinks::SelectionButton as i32,
+        column_header: None,
+        column_dimensions: None,
+        column_size: None,
+        column_size_as_bytes: None,
+        column_modification_as_secs: None,
+        columns_types: &[
+            Type::BOOL,   // SelectionButton
+            Type::STRING, // Name
+            Type::STRING, // Path
+            Type::STRING, // Modification
+            Type::U64,    // ModificationAsSecs
+        ],
+        bottom_buttons: &[BottomButtonsEnum::Save, BottomButtonsEnum::Delete, BottomButtonsEnum::Select, BottomButtonsEnum::Move],
+    },
 ];

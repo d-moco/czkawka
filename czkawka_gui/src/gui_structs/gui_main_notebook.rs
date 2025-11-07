@@ -166,6 +166,7 @@ impl GuiMainNotebook {
             SubView::new(builder, "scrolled_window_invalid_symlinks", NotebookMainEnum::Symlinks, None, "tree_view_invalid_symlinks", None, SharedModelEnum::Symlinks(Rc::default())),
             SubView::new(builder, "scrolled_window_broken_files", NotebookMainEnum::BrokenFiles, None, "tree_view_broken_files", None, SharedModelEnum::BrokenFiles(Rc::default())),
             SubView::new(builder, "scrolled_window_bad_extensions", NotebookMainEnum::BadExtensions, None, "tree_view_bad_extensions", None, SharedModelEnum::BadExtensions(Rc::default())),
+            SubView::new(builder, "scrolled_window_no_hard_links", NotebookMainEnum::NoHardLinks, None, "tree_view_no_hard_links", None, SharedModelEnum::NoHardLinks(Rc::default())),
         ]
         .into_iter()
         .collect();
@@ -338,6 +339,7 @@ impl GuiMainNotebook {
             (NotebookMainEnum::Symlinks as usize, flg!("main_notebook_symlinks")),
             (NotebookMainEnum::BrokenFiles as usize, flg!("main_notebook_broken_files")),
             (NotebookMainEnum::BadExtensions as usize, flg!("main_notebook_bad_extensions")),
+            (NotebookMainEnum::NoHardLinks as usize, flg!("main_notebook_no_hard_links")),
         ] {
             self.notebook_main
                 .tab_label(&vec_children[main_enum])
