@@ -77,6 +77,17 @@ pub fn get_dynamic_image_from_path(path: &str) -> Result<DynamicImage, String> {
     if let Ok(res) = res {
         match res {
             Ok(t) => {
+                // Check if image dimensions are too large
+                let (width, height) = t.dimensions();
+                // Define maximum dimensions to prevent loading extremely large images
+                // These values are based on common problematic sizes mentioned in issues
+                // The values 23420x30560 and 18320x39256 are known to cause problems
+                const MAX_WIDTH: u32 = 20000;
+                const MAX_HEIGHT: u32 = 35000;
+                if width > MAX_WIDTH || height > MAX_HEIGHT {
+                    return Err(format!("Image file \"{path}\" has too large dimensions ({width}x{height}). Maximum allowed is {MAX_WIDTH}x{MAX_HEIGHT}"));
+                }
+                
                 let rotation = get_rotation_from_exif(path).unwrap_or(None);
                 match rotation {
                     Some(ExifOrientation::Normal) | None => Ok(t),
